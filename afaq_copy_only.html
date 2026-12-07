@@ -1,0 +1,54 @@
+<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial;background:#eef5f7;color:#123c78;margin:0}main{max-width:680px;margin:20px auto;background:white;padding:22px;border-top:8px solid #008e99}header{background:#123c78;color:white;padding:20px;text-align:center}label{display:block;margin:12px 0}input:not([type=radio]),textarea{box-sizing:border-box;width:100%;padding:12px;border:1px solid #aaa;border-radius:6px;font:inherit}button,.btn{display:block;box-sizing:border-box;text-align:center;text-decoration:none;padding:14px;border:0;border-radius:8px;color:white;background:#123c78;font:inherit;cursor:pointer}#wa{background:#16a34a;width:100%;margin-top:12px}#copy{background:#008e99;width:100%;margin-top:10px} @media print{button,.btn{display:none}body{background:white}main{margin:0}textarea{overflow:visible}}@media print{form>label,fieldset,.hint,#msg,header~p{display:none!important}#summary{border:0!important}main{border:0}header{color:#123c78;background:white}}</style></head><body><main><header><h2>AFAQ | آفاق</h2>جمعية آفاق لتنمية القدرات</header><h2>قياس أثر برنامج إنشاء المتاجر الإلكترونية</h2><p>حرصًا على متابعة إنجازاتكم وتقديم الدعم اللازم، نأمل تعبئة الاستبيان.</p><form id="f"><label>اسم المشارك / المشاركة<input name="name" required></label><fieldset><legend>مدى إنجاز المتجر الإلكتروني</legend><label><input type="radio" name="status" required value="المتجر مكتمل ويعمل حاليًا"> المتجر مكتمل ويعمل حاليًا</label><label><input type="radio" name="status" required value="المتجر منجز جزئيًا وجارٍ استكماله"> المتجر منجز جزئيًا وجارٍ استكماله</label><label><input type="radio" name="status" required value="المتجر منجز جزئيًا وأحتاج إلى تدريب إضافي"> المتجر منجز جزئيًا وأحتاج إلى تدريب إضافي</label><label><input type="radio" name="status" required value="لم أنشئ المتجر وأحتاج إلى دورة إضافية"> لم أنشئ المتجر وأحتاج إلى دورة إضافية</label><label><input type="radio" name="status" required value="لم أنشئ المتجر ولا أرغب في الاستكمال"> لم أنشئ المتجر ولا أرغب في الاستكمال</label></fieldset><label>أبرز التحديات<textarea name="challenges"></textarea></label><label>الدعم التدريبي المطلوب<textarea name="support"></textarea></label><label>رابط المتجر (اختياري)<input name="url" type="url"></label><a id="wa" class="btn" href="https://wa.me/966505122099" target="_blank" rel="noopener noreferrer">إرسال عبر واتساب</a><button type="button" id="copy">نسخ الإجابات</button><p class="hint">بعد تعبئة البيانات اضغط على إرسال عبر واتساب لفتح المحادثة مباشرة مع الرسالة الجاهزة.</p><section id="summary" style="user-select:text;-webkit-user-select:text;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid #ccc;padding:15px;margin-top:15px"></section><p id="msg" role="status"></p></form></main><script>
+const WA_PHONE = '966505122099';
+const f=document.getElementById('f'), m=document.getElementById('msg'), summary=document.getElementById('summary'), wa=document.getElementById('wa');
+
+function answer(){
+  const d=new FormData(f);
+  return 'جمعية آفاق لتنمية القدرات\nقياس أثر برنامج إنشاء المتاجر الإلكترونية\n\nاسم المشارك: '+(d.get('name')||'—')+'\nمدى الإنجاز: '+(d.get('status')||'—')+'\nالتحديات: '+(d.get('challenges')||'—')+'\nالدعم المطلوب: '+(d.get('support')||'—')+'\nرابط المتجر: '+(d.get('url')||'—');
+}
+
+function waLink(){
+  return 'https://wa.me/'+WA_PHONE+'?text='+encodeURIComponent(answer());
+}
+
+function refresh(){
+  summary.textContent=answer();
+  wa.href=waLink();
+}
+
+f.addEventListener('input',refresh);
+f.addEventListener('change',refresh);
+refresh();
+f.onsubmit=function(e){e.preventDefault();};
+
+wa.addEventListener('click',function(e){
+  refresh();
+  if(!f.checkValidity()){
+    e.preventDefault();
+    f.reportValidity();
+    m.textContent='يرجى تعبئة الحقول المطلوبة أولًا.';
+    return;
+  }
+  m.textContent='جاري فتح واتساب على الرقم 0505122099...';
+});
+
+document.getElementById('copy').onclick=async function(){
+  if(!f.reportValidity())return;
+  refresh();
+  try{
+    await navigator.clipboard.writeText(answer());
+    m.textContent='تم نسخ الإجابات. ألصقها في محادثة واتساب.';
+  }catch(e){
+    const t=document.createElement('textarea');
+    t.value=answer();
+    document.body.append(t);
+    t.focus();
+    t.select();
+    t.setSelectionRange(0,t.value.length);
+    let ok=false;
+    try{ok=document.execCommand('copy')}catch(e){}
+    t.remove();
+    m.textContent=ok?'تم نسخ الإجابات':'حدد نص ملخص الإجابات وانسخه يدويًا.';
+  }
+};
+</script></body></html>
